@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AssetTrack | IT Asset Management</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="login" class="login-shell">
+    <section class="login-panel">
+      <div class="brand"><span class="logo">AT</span> AssetTrack</div>
+      <div class="login-intro"><span class="eyebrow">IT ASSET MANAGEMENT</span><h1>Welcome back.</h1><p>Sign in to manage your organization's IT equipment.</p></div>
+      <form id="login-form">
+        <label>Email address<input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+        <button class="primary" id="login-button" type="submit">Sign in</button>
+      </form>
+      <p id="login-error" class="message error" role="alert" hidden></p>
+      <p class="small login-footer">Authorized users only · Cloud-connected workspace</p>
+    </section>
+    <section class="login-visual"><div class="visual-content"><div class="device-art"><div class="device-screen"><div class="art-top"></div><div class="art-grid"><i></i><i></i><i></i></div><div class="art-lines"><i></i><i></i><i></i></div></div><div class="device-base"></div></div><h2>Every device.<br>One place.</h2><p>Track equipment, assignments and maintenance with a secure cloud inventory.</p></div></section>
+  </main>
+
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">AT</span> AssetTrack</div>
+      <nav aria-label="Main navigation" id="nav">
+        <button data-page="dashboard" class="nav-btn active"><span>▦</span> Dashboard</button>
+        <button data-page="assets" class="nav-btn"><span>▣</span> IT Assets</button>
+        <button data-page="employees" class="nav-btn"><span>♙</span> Employees</button>
+        <button data-page="maintenance" class="nav-btn"><span>⚙</span> Maintenance</button>
+        <button data-page="audit" id="audit-nav" class="nav-btn" hidden><span>≡</span> Audit Log</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Supabase Cloud <small>IT Asset Management</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="small">WORKSPACE</span><div class="top-title">IT Operations</div></div><div class="account"><div><strong id="user-name"></strong><small id="user-role"></small></div><button id="logout" class="secondary">Sign out</button></div></header>
+      <div class="content">
+        <div class="page-header"><div><h1 id="page-title">Dashboard</h1><p id="page-description"></p></div><div class="actions"><button id="refresh" class="secondary">↻ Refresh</button><button id="add" class="primary" hidden>+ Add record</button></div></div>
+        <div id="notice" class="message" role="status" hidden></div>
+        <section id="view" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+  <dialog id="editor">
+    <form id="edit-form">
+      <div class="dialog-head"><h2 id="editor-title"></h2><button type="button" id="close-editor" class="icon-button" aria-label="Close">×</button></div>
+      <div id="fields" class="fields"></div>
+      <p id="form-error" class="message error" role="alert" hidden></p>
+      <div class="dialog-footer"><button id="cancel-editor" type="button" class="secondary">Cancel</button><button id="save" type="submit" class="primary">Save record</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
