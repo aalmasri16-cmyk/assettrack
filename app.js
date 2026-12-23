@@ -60,6 +60,7 @@ function showLogin(){
   $('password').value='';$('login-button').disabled=false;
   $('refresh').disabled=false;$('add').disabled=false;
   if($('editor').open)$('editor').close();
+  invalidateImport();
 }
 async function boot(){
   if(!validConfig()){message('login-error','Setup required: paste your sb_publishable_ key into config.js.',true);$('login-button').disabled=true;return}
@@ -172,6 +173,7 @@ function render(){
   let filter=null;const options=kind==='assets'?statuses:kind==='maintenance'?repairStatuses:null;
   if(options){filter=element('select');filter.setAttribute('aria-label','Filter by status');filter.append(new Option('All statuses',''));options.forEach(s=>filter.append(new Option(s,s)));toolbar.append(filter)}
   const label=element('span','','small');toolbar.append(label);
+  let visibleRows=[];
   const results=element('div');panel.append(toolbar,results);$('view').append(panel);
   const update=()=>{
     const q=search.value.toLowerCase().trim();
@@ -179,9 +181,11 @@ function render(){
       const text=[...cols[kind].map(([,f])=>{const v=f(r);return v instanceof Node?v.textContent:display(v)}),r.notes].join(' ').toLowerCase();
       return (!filter?.value||r.status===filter.value)&&(!q||text.includes(q))
     });
+    visibleRows=rows;
     label.textContent=rows.length+' record'+(rows.length===1?'':'s');
     results.replaceChildren(makeTable(rows,kind,admin()&&kind!=='audit'));
   };search.oninput=update;if(filter)filter.onchange=update;update();
+  if(admin()&&['assets','employees','maintenance'].includes(kind)) addTransferButtons(toolbar,kind,()=>visibleRows);
 }
 const fields={
   assets:[

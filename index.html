@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="config.js"></script>
+  <script defer src="import-export.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -54,6 +55,18 @@
       <p id="form-error" class="message error" role="alert" hidden></p>
       <div class="dialog-footer"><button id="cancel-editor" type="button" class="secondary">Cancel</button><button id="save" type="submit" class="primary">Save record</button></div>
     </form>
+  </dialog>
+  <dialog id="import-dialog" class="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><div><h2 id="import-title">Import IT Assets</h2><p class="small">Create new assets from an Excel or CSV file.</p></div><button type="button" id="import-close" class="icon-button" aria-label="Close">×</button></div>
+    <div class="import-body">
+      <div class="import-help"><p>Download the template, keep the column names, and enter unique asset tags and serial numbers. Existing assets will not be overwritten.</p><button class="secondary" id="import-template" type="button">Download Excel template</button></div>
+      <label for="import-file" class="import-label">Select file (XLSX, XLS, CSV; maximum 5 MB and 500 data rows)</label>
+      <input type="file" id="import-file" accept=".xlsx,.xls,.csv">
+      <p class="small">The first worksheet is imported. Use YYYY-MM-DD for purchase dates and employee email for assignments.</p>
+      <p class="message" id="import-message" role="status" hidden></p>
+      <div id="import-preview" class="import-preview"></div>
+    </div>
+    <div class="dialog-footer"><button type="button" class="secondary" id="import-cancel">Close</button><button type="button" class="primary" id="import-confirm" disabled>Import valid rows</button></div>
   </dialog>
 </body>
 </html>
