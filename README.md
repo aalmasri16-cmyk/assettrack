@@ -3,8 +3,7 @@
 AssetTrack is a lightweight cloud application for managing IT equipment in small organizations. It keeps asset records, employee assignments and maintenance information in one place, so IT staff do not have to maintain several separate spreadsheets.
 
 **Course:** Cloud Computing — UCAS  
-**Developed by:** Adham Almassri  
-**Version:** 2.0
+**by:** Adham Almassri  
 
 - [Live application](https://aalmasri16-cmyk.github.io/assettrack/)
 - [Source code](https://github.com/aalmasri16-cmyk/assettrack)
@@ -38,7 +37,7 @@ The browser connects to Supabase over HTTPS. Supabase Auth provides the user's a
 
 ## 3. How to run the project
 
-### Option A — Use the deployed application (recommended)
+### Option A — Use the deployed application
 
 1. Open the [live application](https://aalmasri16-cmyk.github.io/assettrack/).
 2. Sign in using an authorized demonstration account. Ask the project owner for test credentials; passwords are not published.
