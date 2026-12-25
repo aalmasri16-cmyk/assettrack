@@ -1,64 +1,154 @@
 # AssetTrack — Cloud-Based IT Asset Management
 
-A lightweight English-language IT asset management frontend for the Cloud Computing course. It uses the existing Supabase project and the deployed assets-api Edge Function; it does not recreate or modify your database schema.
+AssetTrack is a lightweight cloud application for managing IT equipment in small organizations. It keeps asset records, employee assignments and maintenance information in one place, so IT staff do not have to maintain several separate spreadsheets.
 
-## 1. Connect
-1. Open Supabase Dashboard → your AssetTrack project → Settings → API Keys.
-2. Copy the **Publishable key** (sb_publishable_…). Do NOT use the secret key or service_role key.
-3. Open config.js and replace PASTE_YOUR_PUBLISHABLE_KEY_HERE with that key (keep the quotes).
-4. Confirm SUPABASE_URL and ASSETS_API_URL match your project and deployed function.
+**Course:** Cloud Computing — UCAS  
+**Developed by:** Adham Almassri  
+**Version:** 2.0
 
-The key is intended for client-side use; actual access control must come from Supabase Auth, RLS, and the Edge Function. Keep the two existing users' passwords private. No credentials are included.
+- [Live application](https://aalmasri16-cmyk.github.io/assettrack/)
+- [Source code](https://github.com/aalmasri16-cmyk/assettrack)
 
-## 2. Run locally on Windows
-Extract all files to the same folder. Open that folder in VS Code and use Live Server, or open a terminal in it and run:
-    py -m http.server 8000
-Then open http://localhost:8000/ in your browser. Internet is required for Supabase and its JavaScript library. Do not use file://.
+## 1. Main features
 
-Sign in with the existing admin account and the password you chose in Supabase. No sign-up is implemented.
-- admin@assettrack.example
-- viewer@assettrack.example
+- Dashboard with asset counts, status summaries and recent records.
+- Add, view, update, delete, search and filter IT assets.
+- Manage employees and maintenance records.
+- Admin and Viewer accounts with different permissions.
+- Audit log for database changes.
+- Import assets from Excel and export filtered records to Excel or PDF.
+- Daily encrypted database backup and administrator-controlled recovery.
 
-## 3. What is included
-- Dashboard: total, assigned, available and maintained assets, status and category breakdown, recent assets.
-- Assets: search, status filter, create, edit, delete through assets-api.
-- Employees: search and CRUD, directly through Supabase Data API and database RLS.
-- Maintenance: search, status filter and CRUD through the Data API.
-- Audit Log: admin-only read access to audit_logs.
-- Viewer: dashboard and read-only inventory, employees, maintenance.
-- Session stored in sessionStorage (per browser tab), no passwords stored by the application.
-- Responsive, custom CSS with no frontend build step.
+The initial demonstration dataset contains 65 fictional assets, 10 employees and 5 maintenance records. No real employee or organizational inventory data is required.
 
-## 4. Expected backend (already set up)
-public.profiles: id, full_name, role (admin/viewer)
-public.assets: id, asset_tag, serial_number, category, brand, model, status, employee_id, location, purchase_date, notes, created_at
-public.employees: id, full_name, department, email
-public.maintenance: id, asset_id, issue, status, cost, created_at, resolved_at
-public.audit_logs: id, user_id, action, table_name, record_id, created_at
+## 2. Technology and cloud architecture
 
-assets-api: GET list (array or {data: array} or {assets: array}); POST create; PUT and DELETE using ?id=<id>. The function must validate the user's JWT and enforce role permissions for writes. It must allow CORS preflight and the headers Authorization, apikey, Content-Type. Do not disable gateway JWT verification unless your own function validates the user's JWT securely, including rejection of missing or invalid tokens. RLS must remain enabled with correct policies on all five tables. UI visibility is not a security boundary.
+| Component | Technology |
+|---|---|
+| Web interface | HTML, CSS and JavaScript |
+| Web hosting | GitHub Pages (HTTPS) |
+| Authentication | Supabase Auth |
+| REST API / compute | Supabase Edge Function (`assets-api`) |
+| Database | Managed PostgreSQL on Supabase |
+| Database protection | Row Level Security (RLS) |
+| Excel and PDF | SheetJS CE 0.20.3 and browser print |
+| Automatic backup | GitHub Actions, Supabase CLI and GPG |
 
-## 5. Test before publishing
-Use fictional data. Never upload the employer's real staff names, inventory, serials, or other confidential data without permission.
-- Admin logs in, dashboard loads, data count matches database.
-- Create a fictional asset with unique asset tag and serial; edit its status; confirm audit record.
-- Create a fictional employee and maintenance ticket; edit; remove maintenance before deleting related asset.
-- Sign out, sign in as viewer; confirm view access and no write controls or audit navigation.
-- Independently verify RLS: with a viewer user's access token, a write to /rest/v1/assets and a write to /functions/v1/assets-api must fail; an unauthenticated request must fail or disclose no rows. The publishable key alone grants no access to private rows.
-- Sign out; app should return to login.
-- Capture screenshots for the report. If there are errors, record the exact response and check Supabase logs.
+The browser connects to Supabase over HTTPS. Supabase Auth provides the user's access token (JWT). The asset API validates permissions and performs database operations; other application tables use the Supabase Data API with RLS. GitHub Actions runs the backup separately from the public website.
 
-## 6. Publish with GitHub Pages
-Use a new GitHub repository named assettrack. Upload these files at its root, not nested in another folder. In Settings → Pages, select Deploy from a branch, main, /(root), Save. Wait until a deployment is successful, then open the generated HTTPS URL. Do not upload any password, database dump, private inventory or secret key.
-GitHub Pages hosts static HTML/CSS/JS; Supabase provides the backend (Auth, managed PostgreSQL database, REST API, and serverless Edge Function). Confirm the course instructor approves these providers if alternatives to the named cloud platforms require approval.
+## 3. How to run the project
 
-## 7. Course demonstration / limitations
-Architecture: Browser on GitHub Pages → HTTPS → Supabase Auth → JWT → assets-api / Data API → RLS-protected PostgreSQL → audit triggers.
-Show authentication, authorization, persistence, cloud APIs, basic monitoring and the deployment URL. Demonstrate a small load/access test and document actual results. Cloud free-tier limits and database backup options must be documented as actually available; this frontend does not implement automated backup, a formal SLA, or load balancing.
-The frontend is designed for the course's small demo dataset, not large production inventories: it loads lists in memory and relies on the server's response limits. The application has not been tested against your live project by the assistant. Only the JavaScript syntax and packaged files have been checked; complete the integration and user/permission tests above.
+### Option A — Use the deployed application (recommended)
 
-Official references:
-- https://supabase.com/docs/guides/getting-started/api-keys
-- https://supabase.com/docs/reference/javascript/auth-signinwithpassword
-- https://supabase.com/docs/guides/functions/auth
-- https://supabase.com/docs/guides/database/postgres/row-level-security
+1. Open the [live application](https://aalmasri16-cmyk.github.io/assettrack/).
+2. Sign in using an authorized demonstration account. Ask the project owner for test credentials; passwords are not published.
+3. Open **IT Assets**, **Employees** or **Maintenance** to explore the system.
+
+An Admin can manage records, view the audit log and use the import/export tools. A Viewer can read permitted records but cannot add, edit or delete them.
+
+### Option B — Run locally
+
+Requirements: a modern web browser, an internet connection and either VS Code with Live Server or Python 3. No frontend package installation or build step is needed.
+
+1. Download the repository as ZIP and extract it, or clone it:
+
+   ```bash
+   git clone https://github.com/aalmasri16-cmyk/assettrack.git
+   cd assettrack
+   ```
+
+2. Keep the frontend files together. Check `config.js` and make sure these settings point to your authorized Supabase project:
+
+   ```javascript
+   window.ASSETTRACK_CONFIG = {
+     SUPABASE_URL: "https://YOUR_PROJECT.supabase.co",
+     SUPABASE_KEY: "sb_publishable_YOUR_KEY",
+     ASSETS_API_URL: "https://YOUR_PROJECT.supabase.co/functions/v1/assets-api"
+   };
+   ```
+
+   Use only the Supabase **publishable key**. Never put a database password, secret key or service-role key in the frontend.
+
+3. Open `index.html` using VS Code Live Server, or run this command in the project folder on Windows:
+
+   ```bash
+   py -m http.server 8000
+   ```
+
+4. Open `http://localhost:8000` in your browser and sign in. Do not open the HTML file directly with `file://`.
+
+**Backend requirement:** the local interface depends on an existing, configured Supabase backend. For a fresh deployment, create the database using the project SQL scripts (tables, RLS, audit triggers and sample data), create Auth accounts with matching profiles, and deploy the `assets-api` Edge Function. Obtain the backend source from the project owner if it is not included in the public repository. The frontend alone does not provision the backend.
+
+## 4. API and database
+
+Base path: `/functions/v1/assets-api`
+
+| Method | Request | Purpose |
+|---|---|---|
+| GET | Base path | Read assets |
+| POST | Base path | Create an asset |
+| PUT | Base path + `?id=<id>` | Update an asset |
+| DELETE | Base path + `?id=<id>` | Delete an asset |
+
+The API uses JSON and requires an authorized user token. The main database tables are `profiles`, `assets`, `employees`, `maintenance` and `audit_logs`.
+
+## 5. Excel import and report export
+
+Sign in as Admin and open **IT Assets**.
+
+1. Select **Import Excel** and download the template.
+2. Fill in the asset information, keeping asset tags and serial numbers unique.
+3. Upload the spreadsheet, review the validation results and confirm the valid rows.
+
+Imports support XLSX, XLS and CSV, with a limit of 500 data rows and 5 MB. Existing records are not overwritten, and an interrupted import may be partially completed.
+
+To export, use the search or status filter if needed, then choose **Export Excel** or **Export PDF**. For PDF, select **Save as PDF** in the browser print dialog. The export uses the displayed records.
+
+## 6. Security, backup and recovery
+
+- HTTPS protects communication with the cloud services.
+- Supabase Auth, API role checks and RLS enforce access. Hiding buttons is not the security boundary.
+- Unique asset tags and serial numbers, foreign keys and audit triggers help maintain data integrity.
+- The separate private `assettrack-backup` repository contains `backup.yml` and `restore-all-data.yml`. Backups are encrypted with GPG AES-256 and stored as GitHub Actions artifacts for seven days.
+- Backup credentials and the encryption passphrase are kept in GitHub Secrets, never in public code.
+- A restore starts with **preview**; the administrator reviews the selected backup and scope before any live change. The workflow makes a safety backup before live restoration. The inventory scope preserves profiles and audit logs.
+
+Never run a live restore just to demonstrate the project. Use the previous run logs or preview instead.
+
+## 7. Testing and cost
+
+| Test | Observed result |
+|---|---|
+| Sequential API requests (10) | Average response time: 566.84 ms |
+| Concurrent API requests (20) | 20 successful, 0 failed |
+| Unauthorized Viewer write | Rejected by API and RLS (HTTP 403) |
+| Unauthenticated request | HTTP 401 |
+| Scheduled backup | Successful; 95 seconds |
+| Restore preview | 65 backed-up assets vs 64 live assets |
+| Live inventory recovery | Reported successful by the project owner |
+| Excel import and PDF export | Reported successful by the project owner |
+
+These are prototype tests, not a production scalability guarantee. At the recorded usage measurement, Supabase stayed within its free plan and GitHub showed $0 billable Actions usage. Usage dashboards and budget alerts are used to monitor resources. Actual future costs depend on usage.
+
+## 8. Project files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Application interface |
+| `style.css` | Custom responsive design |
+| `app.js` | Authentication and application logic |
+| `config.js` | Public connection settings |
+| `import-export.js` | Excel and PDF functions |
+| `README.md` | Setup and project guide |
+
+## 9. References and acknowledgments
+
+- [OpenAI ChatGPT](https://chatgpt.com/) — assistance with code, custom interface design, troubleshooting and documentation.
+- [Supabase JavaScript SDK](https://supabase.com/docs/reference/javascript/installing), [API keys](https://supabase.com/docs/guides/getting-started/api-keys), [Auth](https://supabase.com/docs/reference/javascript/auth-signinwithpassword), [Edge Functions](https://supabase.com/docs/guides/functions/quickstart) and [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+- [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) and [GitHub Actions](https://docs.github.com/en/actions).
+- [Supabase automated backups](https://supabase.com/docs/guides/deployment/ci/backups), [setup-cli](https://github.com/supabase/setup-cli), [upload-artifact](https://github.com/actions/upload-artifact) and [download-artifact](https://github.com/actions/download-artifact).
+- [SheetJS Community Edition](https://docs.sheetjs.com/docs/getting-started/installation/standalone/) — Excel processing.
+- [MDN Window.print()](https://developer.mozilla.org/en-US/docs/Web/API/Window/print) — browser printing for PDF reports.
+- UCAS Cloud Computing course material and course project brief.
+
+The interface uses custom HTML and CSS, not a downloaded theme. I configured the cloud services, deployed the application and performed the practical tests. AssetTrack is an educational prototype; it requires an internet connection and is designed for a small demonstration inventory.
