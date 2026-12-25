@@ -1,5 +1,4 @@
 'use strict';
-// Optional spreadsheet library, loaded only when an administrator uses Excel.
 const IMPORT_LIMIT=500, IMPORT_BYTES=5*1024*1024;
 const SHEETJS_URL='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 const assetHeaders=['asset_tag','serial_number','category','brand','model','status','employee_email','location','purchase_date','notes'];
@@ -27,7 +26,6 @@ function validISODate(v){
   const dt=new Date(v+'T00:00:00Z');
   return !Number.isNaN(dt.getTime())&&dt.toISOString().slice(0,10)===v;
 }
-// Pure validation: no network writes. Rows with any issue are excluded.
 function validateImport(matrix,assets,employees){
   if(!Array.isArray(matrix)||matrix.length<2)throw new Error('The worksheet is empty. Put headers in row 1.');
   if(matrix.length-1>IMPORT_LIMIT)throw new Error('Maximum 500 data rows per import.');
@@ -149,7 +147,6 @@ async function executeImport(){
   for(const id of ['import-file','import-close','import-cancel','import-confirm','import-template'])$(id).disabled=true;
   let added=0,unknown=0;
   try{
-    // One existing, authorized POST per row. No privileged credentials or bulk bypass.
     for(const r of pending){
       if(token!==importToken||!admin())return;
       message('import-message','Importing '+(added+unknown+1)+' of '+pending.length+'…');
@@ -165,7 +162,6 @@ async function executeImport(){
 }
 function createWorkbook(X,headers,rows,sheetName,filename){
   const ws=X.utils.aoa_to_sheet([headers,...rows.map(row=>row.map(v=>v==null?'':String(v)))]);
-  // Force strings, including any leading = or +. Never create a formula cell.
   ws['!cols']=headers.map(h=>({wch:Math.max(13,Math.min(29,String(h).length+3))}));
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,sheetName);X.writeFile(wb,filename,{compression:true});
 }
@@ -190,7 +186,6 @@ async function exportExcel(kind,rows){
 }
 function exportPDF(kind,rows){
   if(!admin()||!rows.length)throw new Error('No authorized records to export.');
-  // Native browser print-to-PDF supports Unicode text, including Arabic, without a PDF library.
   const win=window.open('','_blank');
   if(!win)throw new Error('Allow pop-ups for this site to open the PDF report.');
   win.opener=null;
@@ -203,7 +198,6 @@ function exportPDF(kind,rows){
   button.onclick=()=>win.print();toolbar.append(button,el('span','Choose “Save as PDF” in the print dialog.'));doc.body.append(toolbar);
   doc.body.append(el('h1','AssetTrack'),el('h2',titles[kind][0]+' Report'),el('p','Generated: '+new Date().toLocaleString()+' | Records: '+rows.length+' | Current search/filter results'));
   const table=el('table'),thead=el('thead'),hr=el('tr');
-  // Print the same columns visible in the application, without write actions.
   for(const [h] of cols[kind])hr.append(el('th',h));thead.append(hr);table.append(thead);
   const tb=el('tbody');
   for(const r of rows){const tr=el('tr');for(const [,f] of cols[kind]){const v=f(r);tr.append(el('td',v instanceof Node?v.textContent:display(v)))}tb.append(tr)}
