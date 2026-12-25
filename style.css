@@ -6,7 +6,6 @@ h1,h2,p{margin:0}h1{font-size:32px;line-height:1.2;letter-spacing:-1px}h2{font-s
 @media(max-width:950px){.stats{grid-template-columns:1fr 1fr}.workspace{grid-template-columns:190px minmax(0,1fr)}.content{padding:24px 20px}.topbar{padding:12px 20px}.dashboard-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.login-shell{grid-template-columns:1fr}.login-visual{display:none}.workspace{display:block}.sidebar{height:auto;position:static;padding:12px}.sidebar .brand{padding:0 0 12px}.sidebar nav{display:flex;overflow:auto}.nav-btn{white-space:nowrap;font-size:12px}.nav-btn span,.sidebar-bottom{display:none}.topbar{height:auto}.content{padding:20px 12px}.page-header{align-items:flex-start;flex-direction:column}.account{gap:6px;font-size:12px}.account button{padding:7px}.stat{padding:13px}.stat-value{font-size:28px}.fields{grid-template-columns:1fr}.toolbar input,.toolbar select{max-width:none}}
 
-/* AssetTrack 2.0: import/export */
 .transfer-tools{display:flex;flex-wrap:wrap;gap:7px;margin-left:auto}.transfer-tools button{font-size:13px;padding:8px 10px}.transfer-tools .primary{background:var(--accent)}
 .import-dialog{width:min(960px,calc(100% - 28px));max-height:90vh;overflow:auto}
 .import-body{padding:20px 23px;display:grid;gap:12px}
